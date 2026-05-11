@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Jobs — Job Tracker{% endblock %}
+{% block content %}
+<style>
+  .search-bar { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); padding:1.25rem 1.5rem; margin-bottom:1.5rem; box-shadow:var(--shadow); }
+  .search-row { display:flex; gap:1rem; flex-wrap:wrap; align-items:flex-end; }
+  .search-row .form-group { flex:1; min-width:180px; margin:0; }
+  .empty-state { text-align:center; padding:4rem 2rem; color:var(--text-muted); }
+  .empty-state i { font-size:3rem; margin-bottom:1rem; display:block; opacity:0.35; }
+  .action-btns { display:flex; gap:0.4rem; }
+  .job-row { animation: fadeIn 0.3s ease both; }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">My Applications</div>
+    <div class="page-subtitle">Track and manage all your job applications</div>
+  </div>
+  <div style="display:flex; gap:0.75rem;">
+    <a href="{% url 'download_csv' %}" class="btn btn-outline"><i class="fas fa-download"></i> Export CSV</a>
+    <a href="{% url 'add_job' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Job</a>
+  </div>
+</div>
+
+<div class="search-bar">
+  <form method="get">
+    <div class="search-row">
+      <div class="form-group">
+        <label>Search</label>
+        {{ form.query }}
+      </div>
+      <div class="form-group">
+        <label>Filter by Status</label>
+        {{ form.status_filter }}
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+      <a href="{% url 'job_list' %}" class="btn btn-outline">Clear</a>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="padding:0; overflow:hidden;">
+  {% if jobs %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Company</th><th>Role</th><th>Applied Date</th><th>Status</th><th>Notes</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for job in jobs %}
+      <tr class="job-row">
+        <td style="color:var(--text-muted);">{{ forloop.counter }}</td>
+        <td><strong>{{ job.company }}</strong></td>
+        <td>{{ job.role }}</td>
+        <td>{{ job.applied_date }}</td>
+        <td><span class="badge badge-{{ job.status|lower }}">{{ job.status }}</span></td>
+        <td style="max-width:180px; color:var(--text-muted); font-size:0.82rem;">{{ job.notes|truncatechars:40|default:"—" }}</td>
+        <td>
+          <div class="action-btns">
+            <a href="{% url 'edit_job' job.pk %}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'delete_job' job.pk %}" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-search"></i>
+    <p style="font-size:1.1rem; font-weight:600; margin-bottom:0.5rem;">No jobs found</p>
+    <p>Try a different search or <a href="{% url 'add_job' %}" style="color:var(--primary); font-weight:600;">add a new one</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

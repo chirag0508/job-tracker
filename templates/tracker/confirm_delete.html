@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job — Job Tracker{% endblock %}
+{% block content %}
+<style>
+  .delete-card { max-width:480px; margin:3rem auto; text-align:center; animation:fadeUp 0.4s ease; }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .delete-icon { width:72px; height:72px; background:#fee2e2; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.75rem; color:#ef4444; margin-bottom:1.25rem; }
+  .delete-actions { display:flex; gap:1rem; justify-content:center; margin-top:1.75rem; }
+</style>
+
+<div class="delete-card card">
+  <div class="delete-icon"><i class="fas fa-trash"></i></div>
+  <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:0.5rem;">Delete Application?</h2>
+  <p style="color:var(--text-muted); margin-bottom:0.5rem;">You're about to delete:</p>
+  <p style="font-weight:700; font-size:1.1rem;">{{ job.company }} — {{ job.role }}</p>
+  <p style="color:var(--danger); font-size:0.85rem; margin-top:0.75rem;">This action cannot be undone.</p>
+
+  <div class="delete-actions">
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete</button>
+    </form>
+    <a href="{% url 'job_list' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Cancel</a>
+  </div>
+</div>
+{% endblock %}
